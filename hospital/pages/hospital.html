@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#c2183a">
+  <title>Hospital Dashboard | Bloody Web</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/hospital/css/hospital.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <script src="/shared/js/csrf.js"></script>
+  <script src="/shared/js/i18n.js"></script>
+  <script src="/shared/js/pwa.js"></script>
+  <main class="container-fluid">
+    <div class="row page-layout">
+      <aside class="sidebar col-md-3 col-lg-2">
+        <a class="brand" href="/hospital">Bloody Web</a>
+        <nav class="navigation nav nav-pills" aria-label="Hospital navigation">
+          <button class="navigation-link nav-link active" id="home-tab" data-bs-toggle="pill" data-bs-target="#home-pane" type="button">
+            <i class="fa-solid fa-house"></i> Dashboard
+          </button>
+          <button class="navigation-link nav-link" id="request-tab" data-bs-toggle="pill" data-bs-target="#request-pane" type="button">
+            <i class="fa-solid fa-droplet"></i> Blood Request
+          </button>
+          <button class="navigation-link nav-link" id="requests-tab" data-bs-toggle="pill" data-bs-target="#requests-pane" type="button">
+            <i class="fa-solid fa-clock-rotate-left"></i> My Requests
+          </button>
+          <button class="navigation-link nav-link" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile-pane" type="button">
+            <i class="fa-solid fa-user"></i> Profile
+          </button>
+        </nav>
+        <a class="navigation-link logout" id="logoutLink" href="/">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </aside>
+
+      <section class="main-content col-md-9 col-lg-10">
+        <header class="topbar">
+          <h1 class="h5 mb-0">Welcome, <span data-hospital-name>Hospital</span></h1>
+          <button class="avatar" id="profileButton" type="button" aria-label="Go to profile">
+            <i class="fa-solid fa-user"></i>
+          </button>
+        </header>
+
+        <div class="tab-content">
+          <section class="tab-pane fade show active" id="home-pane" role="tabpanel" aria-labelledby="home-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="card home-hero mb-3">
+                <div class="row g-0 align-items-center">
+                  <div class="col-md-8">
+                    <div class="hero-body">
+                      <span class="hero-kicker"><i class="fa-solid fa-hospital"></i> Hospital Portal</span>
+                      <h2>Request blood.<span>Help save lives.</span></h2>
+                      <p>Submit and track blood requests, and keep your hospital details up to date.</p>
+                      <button class="btn btn-danger" id="newRequestButton" type="button">
+                        <i class="fa-solid fa-plus me-1"></i> New blood request
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="hero-visual" aria-hidden="true">
+                      <img
+                        class="home-hero-image"
+                        src="/images/WhatsApp Image 2026-12-02 at 1.16.39 PM (2).jpeg"
+                        alt="">
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="row g-3 mb-3" aria-label="Request summary">
+                <div class="col-md-4">
+                  <article class="card summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-list-check"></i></span>
+                      <div><p class="text-secondary mb-1">All Requests</p><strong id="allRequestCount" class="summary-value">0</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon warning"><i class="fa-solid fa-clock"></i></span>
+                      <div><p class="text-secondary mb-1">Pending</p><strong id="pendingRequestCount" class="summary-value">0</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon success"><i class="fa-solid fa-circle-check"></i></span>
+                      <div><p class="text-secondary mb-1">Accepted</p><strong id="acceptedRequestCount" class="summary-value">0</strong></div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 mb-0">Recent Requests</h2>
+                    <button class="btn btn-outline-danger btn-sm" id="viewRequestsButton" type="button">View all</button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead><tr><th>Type</th><th>Units</th><th>Priority</th><th>Received</th><th>Status</th></tr></thead>
+                      <tbody id="recentRequestRows">
+                        <tr><td colspan="5" class="text-center text-secondary py-4">No requests yet.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card mt-3">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h6 mb-0">Map of the network</h2>
+                    <span class="badge bg-secondary">OpenStreetMap</span>
+                  </div>
+                  <p class="text-secondary small mb-2">
+                    Donation centres and hospitals near you. Click a pin for the name,
+                    the phone, and what the centre has in stock.
+                  </p>
+                  <div id="organizationMap"></div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="request-pane" role="tabpanel" aria-labelledby="request-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="card">
+                <div class="card-body">
+                  <h2 class="h5 mb-1">Create Blood Request</h2>
+                  <p class="text-secondary mb-4">The request will be sent to the donation center.</p>
+                  <form id="bloodRequestForm" novalidate>
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label" for="bloodType">Blood type</label>
+                        <select class="form-select" id="bloodType" required>
+                          <option value="">Select blood type</option>
+                          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="requestUnits">Units needed</label>
+                        <input class="form-control" id="requestUnits" type="number" min="1" max="999" step="1" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="requestUrgency">Priority</label>
+                        <select class="form-select" id="requestUrgency" required>
+                          <option value="routine">Routine</option>
+                          <option value="urgent">Urgent</option>
+                          <option value="critical">Critical</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="contactPhone">Contact phone</label>
+                        <input class="form-control" id="contactPhone" type="tel" autocomplete="tel" maxlength="40">
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label" for="requestNotes">Notes</label>
+                        <textarea class="form-control" id="requestNotes" rows="3" maxlength="1000" placeholder="Additional information about the request"></textarea>
+                      </div>
+                    </div>
+                    <p class="form-message mt-3" id="requestMessage" role="status"></p>
+                    <button class="btn btn-danger mt-2" type="submit">
+                      <i class="fa-solid fa-paper-plane me-1"></i> Send Request
+                    </button>
+                  </form>
+                </div>
+              </section>
+
+              <section class="card mt-3">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h6 mb-0">Who can supply this blood type</h2>
+                    <span class="badge bg-secondary" id="suppliersCompatible">Select a type</span>
+                  </div>
+                  <p class="text-secondary small mb-3">
+                    A patient can receive blood from these types. Only donation centres that
+                    have stock right now are listed.
+                  </p>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead>
+                        <tr><th>Donation Centre</th><th>City</th><th>Phone</th><th>Compatible types in stock</th><th>Units</th></tr>
+                      </thead>
+                      <tbody id="supplierRows">
+                        <tr><td colspan="5" class="text-center text-secondary py-3">Select a blood type above.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="requests-pane" role="tabpanel" aria-labelledby="requests-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h5 mb-0">My Blood Requests</h2>
+                    <button class="btn btn-danger btn-sm" id="createRequestButton" type="button">New Request</button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead><tr><th>Type</th><th>Units</th><th>Priority</th><th>Received</th><th>Status</th><th>Action</th></tr></thead>
+                      <tbody id="requestRows">
+                        <tr><td colspan="6" class="text-center text-secondary py-4">No requests yet.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="profile-pane" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="card">
+                <div class="card-body">
+                  <h2 class="h5 mb-3">Hospital Profile</h2>
+                  <form id="hospitalProfileForm">
+                    <div class="row g-3">
+                      <div class="col-md-3">
+                        <label class="form-label" for="hospitalName">Hospital Name</label>
+                        <input class="form-control" id="hospitalName" type="text" required>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label" for="hospitalCity">City</label>
+                        <input class="form-control" id="hospitalCity" type="text" required>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label" for="hospitalAddress">Address</label>
+                        <input class="form-control" id="hospitalAddress" type="text">
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label" for="hospitalPhone">Phone</label>
+                        <input class="form-control" id="hospitalPhone" type="tel" autocomplete="tel">
+                      </div>
+                    </div>
+                    <p class="form-message mt-3" id="profileMessage" role="status"></p>
+                    <button class="btn btn-danger mt-2" type="submit">Save Changes</button>
+                  </form>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <p class="toast-message alert alert-success shadow" id="toast" role="status" aria-live="polite"></p>
+  <script src="/vendor/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/data/js/map.js"></script>
+  <script src="/static/hospital/js/hospital.js"></script>
+  <script src="/static/assistant/js/assistant.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "Bloody Web",
+  "short_name": "Bloody Web",
+  "description": "Blood requests, donation centres and hospitals in one place.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf6f7",
+  "theme_color": "#c2183a",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/shared/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/shared/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/shared/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

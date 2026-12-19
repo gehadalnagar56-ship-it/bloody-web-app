@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#c2183a">
+  <title>BloodNet Login</title>
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/login/css/style.css">
+</head>
+<body>
+  <script src="/shared/js/csrf.js"></script>
+  <script src="/shared/js/i18n.js"></script>
+  <script src="/shared/js/pwa.js"></script>
+  <main class="card" id="loginView">
+    <section class="brand login-brand" aria-label="BloodNet">
+      <div class="brand-top">
+        <h1 class="logo">Bloody <span>Web</span></h1>
+      </div>
+    </section>
+
+    <section class="form-side">
+      <h2>Welcome Back!</h2>
+      <p class="subtitle">Login to your account</p>
+      <div class="tabs">
+        <button type="button" class="tab active" data-type="hospital" aria-selected="true">
+          Hospital
+        </button>
+        <button type="button" class="tab" data-type="donation" aria-selected="false">
+          Donation Center
+        </button>
+      </div>
+      <form id="loginForm">
+        <div class="field-group">
+          <div class="field">
+            <input
+              type="text"
+              id="email"
+              placeholder="Username or Email Address"
+              autocomplete="username"
+            >
+          </div>
+          <p class="error" id="emailError"></p>
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <input
+              type="password"
+              id="password"
+              placeholder="Password"
+              autocomplete="current-password"
+            >
+            <button type="button" class="eye" id="togglePassword" aria-label="Show password">
+              <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p class="error" id="passwordError"></p>
+        </div>
+
+        <div class="row">
+          <label class="remember">
+            <input type="checkbox" id="remember">
+            <span class="box"></span>
+            Remember Me
+          </label>
+          <a href="#" class="forgot" id="forgot">
+            Forgot Password?
+          </a>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          Login
+        </button>
+        <p class="or">OR</p>
+        <button type="button" class="btn btn-outline" id="createAccount">
+          Create New Account
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <main class="card register-card" id="registerView" hidden>
+    <section class="brand" aria-label="BloodNet">
+      <div class="brand-top">
+        <h1 class="logo">Bloody <span>Web</span></h1>
+      </div>
+    </section>
+
+    <section class="form-side register-side">
+      <h2 id="registerTitle">Create Hospital Account</h2>
+      <p class="subtitle" id="registerSubtitle">Join the Bloody Web community as a hospital</p>
+
+      <form id="registerForm" novalidate>
+        <div class="field-group">
+          <div class="field">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="name" placeholder="Hospital Name" autocomplete="organization" />
+          </div>
+          <p class="error" id="nameError" role="alert"></p>
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="registerEmail" placeholder="Email Address" autocomplete="email" />
+          </div>
+          <p class="error" id="registerEmailError" role="alert"></p>
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <i class="fa-solid fa-phone"></i>
+            <input type="tel" id="phone" placeholder="Phone Number" autocomplete="tel" maxlength="40" />
+          </div>
+          <p class="error" id="phoneError" role="alert"></p>
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="registerPassword" placeholder="Password" autocomplete="new-password" minlength="8" />
+            <button type="button" class="eye" id="toggleRegisterPassword" aria-label="Show password">
+              <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p class="error" id="registerPasswordError" role="alert"></p>
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="confirmPassword" placeholder="Confirm Password" autocomplete="new-password" />
+          </div>
+          <p class="error" id="confirmPasswordError" role="alert"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary register-submit">Create Account</button>
+      </form>
+
+      <p class="login-link">Already have an account? <button type="button" class="text-button" id="backToLogin">Login</button></p>
+    </section>
+  </main>
+
+  <main class="card forgot-card" id="forgotView" hidden>
+    <section class="brand forgot-brand" aria-label="BloodNet">
+      <div class="brand-top">
+        <h1 class="logo">Bloody <span>Web</span></h1>
+      </div>
+    </section>
+
+    <section class="form-side forgot-side">
+      <h2>Forgot Password?</h2>
+      <p class="subtitle" id="forgotSubtitle">Enter the email address linked to your account. We will email you a reset code.</p>
+
+      <form id="forgotRequestForm" novalidate>
+        <div class="field-group">
+          <div class="field">
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+            <input type="email" id="forgotEmail" placeholder="Email Address" autocomplete="email" />
+          </div>
+          <p class="error" id="forgotEmailError" role="alert"></p>
+        </div>
+        <button type="submit" class="btn btn-primary forgot-submit">Send reset code</button>
+      </form>
+
+      <div id="forgotCodeStep" hidden>
+        <p class="subtitle" id="forgotNotice" role="status" aria-live="polite"></p>
+        <form id="forgotResetForm" novalidate>
+          <div class="field-group">
+            <div class="field">
+              <i class="fa-solid fa-key" aria-hidden="true"></i>
+              <input type="text" id="resetCode" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+            </div>
+            <p class="error" id="resetCodeError" role="alert"></p>
+          </div>
+          <div class="field-group">
+            <div class="field">
+              <i class="fa-solid fa-lock" aria-hidden="true"></i>
+              <input type="password" id="newPassword" placeholder="New Password" autocomplete="new-password" maxlength="128" />
+            </div>
+            <p class="error" id="newPasswordError" role="alert"></p>
+          </div>
+          <div class="field-group">
+            <div class="field">
+              <i class="fa-solid fa-lock" aria-hidden="true"></i>
+              <input type="password" id="confirmNewPassword" placeholder="Confirm New Password" autocomplete="new-password" maxlength="128" />
+            </div>
+            <p class="error" id="confirmNewPasswordError" role="alert"></p>
+          </div>
+          <button type="submit" class="btn btn-primary forgot-submit">Reset password</button>
+        </form>
+        <button type="button" class="text-button forgot-resend" id="resendResetCode">Send a new code</button>
+      </div>
+
+      <p class="login-link">
+        <button type="button" class="text-button" id="backToLoginFromForgot">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          Back to Login
+        </button>
+      </p>
+    </section>
+  </main>
+
+  <p class="toast" id="toast"></p>
+
+  <script src="/static/login/js/script.js"></script>
+</body>
+</html>

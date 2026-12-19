@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#c2183a">
+  <title>Donation Center | Bloody Web</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/donation-center/css/donation-center.css?v=19">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <script src="/shared/js/csrf.js"></script>
+  <script src="/shared/js/i18n.js"></script>
+  <script src="/shared/js/pwa.js"></script>
+  <main class="container-fluid">
+    <div class="row page-layout">
+      <!-- Sidebar navigation -->
+      <aside class="sidebar sidebar-content col-md-3 col-lg-2">
+        <a class="brand" href="/donation-center">
+          <span>Bloody Web</span>
+        </a>
+
+        <nav class="navigation nav nav-pills" aria-label="Donation center navigation">
+          <button class="navigation-link nav-link active" id="home-tab" data-bs-toggle="pill" data-bs-target="#home-pane" type="button">Home</button>
+          <button
+            class="navigation-link nav-link"
+            id="inventory-tab"
+            data-bs-toggle="pill"
+            data-bs-target="#inventory-pane"
+            type="button">Inventory</button>
+          <button class="navigation-link nav-link" id="donors-tab" data-bs-toggle="pill" data-bs-target="#donors-pane" type="button">Donors</button>
+          <button class="navigation-link nav-link" id="requests-tab" data-bs-toggle="pill" data-bs-target="#requests-pane" type="button">
+            Requests <span class="request-badge" id="requestCountBadge">0</span>
+          </button>
+          <button
+            class="navigation-link nav-link"
+            id="profile-tab"
+            data-bs-toggle="pill"
+            data-bs-target="#profile-pane"
+            type="button">Profile</button>
+        </nav>
+
+        <a class="navigation-link logout" id="logoutLink" href="/">Logout</a>
+      </aside>
+
+      <section class="main-content col-md-9 col-lg-10">
+        <!-- Page header -->
+        <header class="topbar">
+          <div class="welcome">
+            <h1 class="h5 mb-0">Welcome, <span id="centerName" data-center-name>Donation Center</span></h1>
+          </div>
+          <button class="avatar" id="profileButton" type="button" aria-label="Go to profile">
+            <i class="fa-solid fa-user"></i>
+          </button>
+        </header>
+
+        <div class="tab-content">
+          <!-- Home tab -->
+          <section class="tab-pane fade show active" id="home-pane" role="tabpanel" aria-labelledby="home-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="home-hero card">
+                <div class="row g-0 align-items-stretch">
+                  <div class="col-md-8 col-lg-7">
+                    <div class="card-body hero-body">
+                      <span class="hero-kicker"><i class="fa-solid fa-heart-pulse"></i> Donation Center</span>
+                      <h2>One donation can <span>save three lives.</span></h2>
+                      <p>Keep your blood inventory organized and make it easier to care for every donor.</p>
+                      <div class="hero-actions">
+                        <button class="btn hero-button hero-button-primary" id="heroManageDonors" type="button">
+                          <i class="fa-solid fa-users"></i> Manage donors
+                        </button>
+                        <button class="btn hero-button hero-button-secondary" id="heroViewInventory" type="button">
+                          View inventory <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-lg-5">
+                    <div class="hero-visual" aria-hidden="true">
+                      <img
+                        class="home-hero-image"
+                        src="/images/WhatsApp Image 2026-12-02 at 1.16.39 PM (2).jpeg"
+                        alt="Spider-Man hand reaching across red blood cells">
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="row g-3 mb-3" aria-label="Donation center summary">
+                <div class="col-md-4">
+                  <article class="card summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                      <div><p class="text-secondary mb-1">Total Units</p><strong id="totalUnits" class="summary-value">Loading…</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card summary-card summary-card-warning h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                      <div>
+                        <p class="text-secondary mb-1">Low Stock</p>
+                        <strong id="lowStockSummary" class="summary-value">Loading…</strong>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-users"></i></span>
+                      <div><p class="text-secondary mb-1">Registered Donors</p><strong id="donorCount" class="summary-value">0</strong></div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="card home-details-card mb-3">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 mb-0">Bank Details</h2>
+                    <span class="badge bg-secondary">Database</span>
+                  </div>
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <div class="details-item">
+                        <span class="text-secondary d-block small">Bank Name</span>
+                        <strong data-center-name>Donation Center</strong>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="details-item">
+                        <span class="text-secondary d-block small">City</span>
+                        <strong data-center-city>Not set</strong>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="details-item">
+                        <span class="text-secondary d-block small">Address</span>
+                        <strong data-center-address>Not set</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="row g-3">
+                <section class="col-lg-7">
+                  <div class="card dashboard-panel h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="h6 mb-0">Blood Inventory</h2>
+                        <button class="btn btn-danger btn-sm" id="openStockDialog" type="button" disabled>Update Stock</button>
+                      </div>
+                      <div class="row row-cols-2 row-cols-lg-4 g-2">
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="A+">
+                            <span>A+</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="A-">
+                            <span>A-</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="B+">
+                            <span>B+</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="B-">
+                            <span>B-</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="AB+">
+                            <span>AB+</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="AB-">
+                            <span>AB-</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="O+">
+                            <span>O+</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                        <div class="col">
+                          <article class="inventory-item" data-blood-type="O-">
+                            <span>O-</span>
+                            <strong data-units>—</strong>
+                            <i class="fa-solid fa-triangle-exclamation" aria-label="Low stock" hidden></i>
+                          </article>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="col-lg-5">
+                  <div class="card dashboard-panel h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="h6 mb-0">Donors</h2>
+                        <button class="btn btn-outline-danger btn-sm" id="viewAllDonors" type="button">View All</button>
+                      </div>
+                      <div class="table-responsive">
+                        <table class="donor-table table table-striped">
+                          <thead><tr><th>Donor Name</th><th>Phone</th><th>Eligibility</th></tr></thead>
+                          <tbody id="homeDonors"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <section class="card mt-3">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h6 mb-0">Map of the network</h2>
+                    <span class="badge bg-secondary">OpenStreetMap</span>
+                  </div>
+                  <p class="text-secondary small mb-2">
+                    Donation centres and hospitals near you. Click a pin for the name,
+                    the phone, and what the centre has in stock.
+                  </p>
+                  <div id="organizationMap"></div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- Inventory tab -->
+          <section class="tab-pane fade" id="inventory-pane" role="tabpanel" aria-labelledby="inventory-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="row g-3 mb-3" aria-label="Inventory summary">
+                <div class="col-md-4">
+                  <div class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                      <div><p class="text-secondary mb-1">Total Units</p><strong class="fs-4" id="inventoryTotal">Loading…</strong></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-layer-group"></i></span>
+                      <div><p class="text-secondary mb-1">Blood Types</p><strong class="fs-4">8</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                      <div><p class="text-secondary mb-1">Low Stock</p><strong id="inventoryLow">Loading…</strong></div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 mb-0">Bank Stock</h2>
+                    <span class="badge bg-secondary">Database</span>
+                  </div>
+                  <p>Stock grouped by blood type, based on the bank_stock and Blood_Types tables.</p>
+                  <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                      <thead><tr><th>Blood Type</th><th>Available Units</th><th>Stock Status</th></tr></thead>
+                      <tbody>
+                        <tr class="inventory-row" data-blood-type="A+">
+                          <td>A+</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                        <tr class="inventory-row" data-blood-type="A-">
+                          <td>A-</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                        <tr class="inventory-row" data-blood-type="B+">
+                          <td>B+</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                        <tr class="inventory-row" data-blood-type="B-">
+                          <td>B-</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                        <tr class="inventory-row" data-blood-type="AB+">
+                          <td>AB+</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                        <tr class="inventory-row" data-blood-type="AB-">
+                          <td>AB-</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                        <tr class="inventory-row" data-blood-type="O+">
+                          <td>O+</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                        <tr class="inventory-row" data-blood-type="O-">
+                          <td>O-</td>
+                          <td data-units>—</td>
+                          <td><span class="badge bg-secondary" data-status>Loading</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card mt-3">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h6 mb-0">Stock forecast</h2>
+                    <span class="badge bg-secondary" id="forecastWindow">Last 30 days</span>
+                  </div>
+                  <p class="text-secondary small mb-3">
+                    How long each blood type lasts at the current rate of use.
+                    Anything under 7 days is flagged.
+                  </p>
+                  <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                      <thead>
+                        <tr>
+                          <th>Blood Type</th><th>Units</th><th>Used (30 days)</th>
+                          <th>Daily use</th><th>Days left</th><th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="forecastRows">
+                        <tr><td colspan="6" class="text-center text-secondary py-3">Loading…</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+          </section>
+
+          <!-- Donors tab -->
+          <section class="tab-pane fade" id="donors-pane" role="tabpanel" aria-labelledby="donors-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="row g-3 mb-3" aria-label="Donor summary">
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-users"></i></span>
+                      <div><p class="text-secondary mb-1">Registered Donors</p><strong class="fs-4" id="donorPageCount">0</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-address-book"></i></span>
+                      <div><p class="text-secondary mb-1">Donor Information</p><strong>Name &amp; Phone</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-circle-info"></i></span>
+                      <div><p class="text-secondary mb-1">Data Source</p><strong>Database</strong></div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="card mb-3">
+                <div class="card-body">
+                  <h2 class="h6 mb-3">Add Donor</h2>
+                  <form id="donorForm">
+                    <div class="row">
+                      <div class="col-md-3 mb-3">
+                        <label class="form-label" for="donorName">Donor Name</label>
+                        <input class="form-control" id="donorName" type="text" required>
+                      </div>
+                      <div class="col-md-3 mb-3">
+                        <label class="form-label" for="donorPhone">Phone</label>
+                        <input class="form-control" id="donorPhone" type="tel">
+                      </div>
+                      <div class="col-md-2 mb-3">
+                        <label class="form-label" for="donorBloodType">Blood Type</label>
+                        <select class="form-select" id="donorBloodType">
+                          <option value="">Unknown</option>
+                          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2 mb-3">
+                        <label class="form-label" for="donorLastDonation">Last Donation</label>
+                        <input class="form-control" id="donorLastDonation" type="date">
+                      </div>
+                      <div class="col-md-2 d-flex align-items-end mb-3">
+                        <button class="btn btn-danger w-100" type="submit">Add Donor</button>
+                      </div>
+                    </div>
+                    <p class="text-secondary small mb-0">A donor can give again 90 days after the last donation.</p>
+                  </form>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 mb-0">Donor Directory</h2>
+                  </div>
+                  <p>Donor records contain the donor name, phone number, blood type and last donation date. Eligibility follows the 90-day rule.</p>
+                  <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                      <thead>
+                        <tr>
+                          <th>Donor ID</th><th>Donor Name</th><th>Phone</th>
+                          <th>Blood Type</th><th>Eligibility</th><th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="donorDirectory"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card mt-3">
+                <div class="card-body">
+                  <h2 class="h6 mb-3">Donor appointments</h2>
+                  <form id="appointmentForm">
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-4">
+                        <label class="form-label" for="appointmentDonor">Donor</label>
+                        <select class="form-select" id="appointmentDonor" required>
+                          <option value="">Select a donor</option>
+                        </select>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label" for="appointmentWhen">Date and time</label>
+                        <input class="form-control" id="appointmentWhen" type="datetime-local" required>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label" for="appointmentNotes">Notes</label>
+                        <input class="form-control" id="appointmentNotes" type="text" maxlength="200">
+                      </div>
+                      <div class="col-md-2">
+                        <button class="btn btn-danger w-100" type="submit">Book</button>
+                      </div>
+                    </div>
+                    <p class="text-secondary small mt-2 mb-0">
+                      Book a slot for a donor on their behalf. They do not need an account.
+                    </p>
+                  </form>
+
+                  <div class="table-responsive mt-3">
+                    <table class="table table-striped mb-0">
+                      <thead>
+                        <tr><th>Donor</th><th>When</th><th>Status</th><th>Action</th></tr>
+                      </thead>
+                      <tbody id="appointmentRows">
+                        <tr><td colspan="4" class="text-center text-secondary py-3">No appointments yet.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+          </section>
+
+          <!-- Hospital requests tab -->
+          <section class="tab-pane fade" id="requests-pane" role="tabpanel" aria-labelledby="requests-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="row g-3 mb-3" aria-label="Blood request summary">
+                <div class="col-md-6">
+                  <article class="card summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-inbox"></i></span>
+                      <div><p class="text-secondary mb-1">Pending Requests</p><strong class="fs-4" id="pendingRequestCount">0</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-6">
+                  <article class="card summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-list-check"></i></span>
+                      <div><p class="text-secondary mb-1">All Requests</p><strong class="fs-4" id="allRequestCount">0</strong></div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="card request-inbox">
+                <div class="card-body">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                      <h2 class="h5 mb-1">Hospital Requests</h2>
+                      <p class="text-secondary mb-0">Requests submitted by hospitals appear here.</p>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm" id="refreshRequests" type="button">
+                      <i class="fa-solid fa-rotate me-1"></i>Refresh
+                    </button>
+                  </div>
+                  <p class="request-message" id="requestMessage" role="status" aria-live="polite"></p>
+                  <div class="table-responsive">
+                    <table class="table request-table table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Hospital</th><th>Phone</th><th>Type</th><th>Compatible</th><th>Units</th>
+                          <th>Priority</th><th>Received</th><th>Status</th><th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="requestRows">
+                        <tr><td colspan="9" class="text-center text-secondary py-4">No hospital requests yet.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- Donation center profile tab -->
+          <section class="tab-pane fade" id="profile-pane" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="row g-3 mb-3" aria-label="Bank profile summary">
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-building"></i></span>
+                      <div><p class="text-secondary mb-1">Organization</p><strong data-center-name>Donation Center</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-location-dot"></i></span>
+                      <div><p class="text-secondary mb-1">City</p><strong data-center-city>Not set</strong></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-md-4">
+                  <article class="card h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                      <span class="summary-icon"><i class="fa-solid fa-circle-info"></i></span>
+                      <div><p class="text-secondary mb-1">Data Source</p><strong>Banks table</strong></div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 mb-0">Donation Center Details</h2>
+                    <span class="badge bg-secondary">Database</span>
+                  </div>
+                  <p>These fields are saved in the donation center profile.</p>
+                  <dl class="row profile-details">
+                    <div class="col-md-6"><dt>Bank ID</dt><dd data-center-id>—</dd></div>
+                    <div class="col-md-6"><dt>Bank Name</dt><dd data-center-name>Donation Center</dd></div>
+                    <div class="col-md-6"><dt>City</dt><dd data-center-city>Not set</dd></div>
+                    <div class="col-md-6"><dt>Address</dt><dd data-center-address>Not set</dd></div>
+                    <div class="col-md-6"><dt>Phone</dt><dd data-center-phone>Not set</dd></div>
+                  </dl>
+                  <form id="profileForm">
+                    <div class="row">
+                      <div class="col-md-3 mb-3">
+                        <label class="form-label" for="bankName">Donation Center Name</label>
+                        <input class="form-control" id="bankName" type="text" required>
+                      </div>
+                      <div class="col-md-3 mb-3">
+                        <label class="form-label" for="bankCity">City</label>
+                        <input class="form-control" id="bankCity" type="text" required>
+                      </div>
+                      <div class="col-md-3 mb-3">
+                        <label class="form-label" for="bankAddress">Address</label>
+                        <input class="form-control" id="bankAddress" type="text">
+                      </div>
+                      <div class="col-md-3 mb-3">
+                        <label class="form-label" for="bankPhone">Phone</label>
+                        <input class="form-control" id="bankPhone" type="tel" autocomplete="tel">
+                      </div>
+                    </div>
+                    <button class="btn btn-danger" type="submit">Save Changes</button>
+                    <span class="ms-2" id="saveMessage" role="status"></span>
+                  </form>
+                </div>
+              </section>
+
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Dialog for changing the amount of blood in stock -->
+  <dialog class="stock-dialog rounded-3 border-0 shadow p-3" id="stockDialog" aria-labelledby="stockDialogTitle">
+    <form id="stockForm" class="d-grid gap-2">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 id="stockDialogTitle" class="h5 mb-0">Update Blood Stock</h2>
+        <button type="button" class="btn-close" id="closeStockDialog" aria-label="Close dialog"></button>
+      </div>
+      <label for="stockBloodType">Blood type</label>
+      <select class="form-select" id="stockBloodType" required>
+        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+      </select>
+      <label for="stockUnits">Available units</label>
+      <input class="form-control" id="stockUnits" type="number" min="0" max="1000000" step="1" required>
+      <button class="btn btn-danger" type="submit">Save Stock</button>
+    </form>
+  </dialog>
+
+  <p class="toast-message alert alert-success shadow" id="toast" role="status" aria-live="polite"></p>
+  <script src="/vendor/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/data/js/map.js"></script>
+  <script src="/static/donation-center/js/donation-data.js"></script>
+  <script src="/static/donation-center/js/donation-center.js"></script>
+  <script src="/static/assistant/js/assistant.js"></script>
+</body>
+</html>

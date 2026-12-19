@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Critical blood needs | Bloody Web</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#c2183a">
+  <style>
+    body {
+      background: #fbf6f7;
+      color: #302830;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .page-header {
+      background: #c2183a;
+      color: #fff;
+      border-radius: 1rem;
+      padding: 2rem 1.5rem;
+    }
+    .need-card {
+      background: #fff;
+      border-radius: .9rem;
+      border: 1px solid #f0e7e9;
+      padding: 1rem 1.1rem;
+      height: 100%;
+    }
+    .blood-type {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 3.2rem;
+      padding: .35rem .6rem;
+      border-radius: .6rem;
+      background: #fdecef;
+      color: #a8142f;
+      font-weight: 800;
+      font-size: 1.15rem;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .call-button { border-radius: .7rem; }
+    .empty-state { color: #766b70; }
+    footer { color: #766b70; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main class="container py-4" style="max-width: 960px;">
+    <header class="page-header mb-4">
+      <p class="mb-1 text-uppercase" style="letter-spacing:.08em;font-size:.8rem;opacity:.85;">
+        Bloody Web
+      </p>
+      <h1 class="h3 mb-2">Critical blood needs right now</h1>
+      <p class="mb-0" style="max-width: 46rem;">
+        These hospitals are waiting for blood today. If you can donate, call the
+        number next to the request. You do not need an account to help.
+      </p>
+    </header>
+
+    <p class="text-secondary" id="updatedAt" role="status" aria-live="polite"></p>
+
+    <section class="row g-3" id="needs" aria-label="Critical blood requests"></section>
+
+    <section class="text-center py-5 empty-state" id="emptyState" hidden>
+      <i class="fa-solid fa-circle-check fa-2x mb-3"></i>
+      <p class="mb-0">No critical request is waiting right now.</p>
+    </section>
+
+    <footer class="text-center mt-5">
+      <p class="mb-1">Every unit counts. Thank you for checking.</p>
+      <a href="/" class="text-decoration-none">Back to Bloody Web</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var list = document.getElementById("needs");
+      var emptyState = document.getElementById("emptyState");
+      var updatedAt = document.getElementById("updatedAt");
+
+      function escapeText(value) {
+        var element = document.createElement("span");
+        element.textContent = value == null ? "" : String(value);
+        return element.innerHTML;
+      }
+
+      function card(need) {
+        var phone = need.phone ? String(need.phone) : "";
+        var call = phone
+          ? '<a class="btn btn-danger btn-sm call-button mt-2" href="tel:' +
+            escapeText(phone.replace(/[^+0-9]/g, "")) + '">' +
+            '<i class="fa-solid fa-phone me-1"></i>' + escapeText(phone) + "</a>"
+          : '<p class="text-secondary small mb-0 mt-2">Call the hospital switchboard.</p>';
+
+        return '<div class="col-md-6">' +
+          '<article class="need-card">' +
+          '<div class="d-flex align-items-start gap-3">' +
+          '<span class="blood-type">' + escapeText(need.type_name) + "</span>" +
+          "<div>" +
+          '<p class="mb-1"><strong>' + escapeText(need.quantity) + " units</strong> needed</p>" +
+          '<p class="mb-1">' + escapeText(need.hospital_name) + "</p>" +
+          '<p class="text-secondary small mb-0">' + escapeText(need.city) + "</p>" +
+          "</div></div>" + call +
+          "</article></div>";
+      }
+
+      fetch("/api/public/critical-needs")
+        .then(function (response) {
+          return response.json().then(function (body) {
+            if (!response.ok) throw new Error("Could not load the list.");
+            return body;
+          });
+        })
+        .then(function (body) {
+          var needs = body.needs || [];
+          if (needs.length === 0) {
+            emptyState.hidden = false;
+          } else {
+            list.innerHTML = needs.map(card).join("");
+          }
+          updatedAt.textContent = "Updated " + new Date().toLocaleTimeString();
+        })
+        .catch(function () {
+          updatedAt.textContent = "Could not load the list just now. Please refresh.";
+        });
+    })();
+  </script>
+  <script src="/shared/js/pwa.js"></script>
+</body>
+</html>

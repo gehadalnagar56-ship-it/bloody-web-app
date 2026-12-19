@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#c2183a">
+  <title>Admin Dashboard | Bloody Web</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/admin/css/admin.css?v=3">
+</head>
+<body>
+  <script src="/shared/js/csrf.js"></script>
+  <script src="/shared/js/i18n.js"></script>
+  <script src="/shared/js/pwa.js"></script>
+  <main class="container-fluid">
+    <div class="row page-layout">
+      <aside class="sidebar col-md-3 col-lg-2">
+        <a class="brand" href="/admin">
+          <span class="brand-mark"><i class="fa-solid fa-droplet"></i></span>
+          <span class="brand-name">Bloody <strong>Web</strong></span>
+        </a>
+        <nav class="navigation nav nav-pills" aria-label="Admin navigation">
+          <button class="navigation-link nav-link active" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview-pane" type="button">
+            <i class="fa-solid fa-chart-pie"></i> Overview
+          </button>
+          <button class="navigation-link nav-link" id="accounts-tab" data-bs-toggle="pill" data-bs-target="#accounts-pane" type="button">
+            <i class="fa-solid fa-user-check"></i> Account Requests
+            <span class="request-badge" id="pendingAccountBadge">0</span>
+          </button>
+          <button class="navigation-link nav-link" id="organizations-tab" data-bs-toggle="pill" data-bs-target="#organizations-pane" type="button">
+            <i class="fa-solid fa-building"></i> Organizations
+          </button>
+          <button class="navigation-link nav-link" id="requests-tab" data-bs-toggle="pill" data-bs-target="#requests-pane" type="button">
+            <i class="fa-solid fa-droplet"></i> Blood Requests
+          </button>
+          <button class="navigation-link nav-link" id="donors-tab" data-bs-toggle="pill" data-bs-target="#donors-pane" type="button">
+            <i class="fa-solid fa-users"></i> Donors
+          </button>
+        </nav>
+        <a class="navigation-link logout" id="logoutLink" href="/">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </aside>
+
+      <section class="main-content col-md-9 col-lg-10">
+        <header class="topbar">
+          <div>
+            <p class="topbar-label mb-1">System Administrator</p>
+            <h1>Administration Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="system-status"><i class="fa-solid fa-circle"></i> System Online</span>
+            <button class="avatar" type="button" aria-label="Administrator profile">
+              <i class="fa-solid fa-user-shield"></i>
+            </button>
+          </div>
+        </header>
+
+        <div class="tab-content">
+          <section class="tab-pane fade show active" id="overview-pane" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <section class="admin-hero mb-3">
+                <div class="hero-copy">
+                  <span class="hero-kicker"><i class="fa-solid fa-shield-halved"></i> System Control</span>
+                  <h2>Welcome back, <span>Administrator</span></h2>
+                  <p>Manage registrations, monitor organizations, and keep the national blood network running smoothly.</p>
+                  <button class="hero-action" id="heroViewAccountsButton" type="button">
+                    Review account requests <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+                <div class="hero-symbol" aria-hidden="true">
+                  <span class="pulse-ring"></span>
+                  <i class="fa-solid fa-shield-heart"></i>
+                </div>
+              </section>
+
+              <section class="row g-3 mb-3" aria-label="System summary">
+                <div class="col-sm-6 col-xl-3">
+                  <article class="card summary-card h-100">
+                    <div class="card-body">
+                      <span class="summary-icon"><i class="fa-solid fa-hospital"></i></span>
+                      <p>Hospitals</p><strong id="hospitalCount">0</strong>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <article class="card summary-card h-100">
+                    <div class="card-body">
+                      <span class="summary-icon"><i class="fa-solid fa-building-circle-check"></i></span>
+                      <p>Donation Centers</p><strong id="centerCount">0</strong>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <article class="card summary-card h-100">
+                    <div class="card-body">
+                      <span class="summary-icon"><i class="fa-solid fa-users"></i></span>
+                      <p>Donors</p><strong id="donorCount">0</strong>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <article class="card summary-card warning-card h-100">
+                    <div class="card-body">
+                      <span class="summary-icon"><i class="fa-solid fa-user-clock"></i></span>
+                      <p>Pending Accounts</p><strong id="pendingAccountCount">0</strong>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="card panel-card mb-3">
+                <div class="card-body">
+                  <div class="panel-heading">
+                    <div>
+                      <h2 class="h6 mb-1">Exports</h2>
+                      <p class="mb-0">Download a CSV file for a report</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <a class="btn btn-outline-danger btn-sm" href="/api/admin/export/requests.csv">Requests</a>
+                      <a class="btn btn-outline-danger btn-sm" href="/api/admin/export/stock.csv">Stock</a>
+                      <a class="btn btn-outline-danger btn-sm" href="/api/admin/export/donors.csv">Donors</a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="row g-3">
+                <section class="col-lg-7">
+                  <article class="card panel-card h-100">
+                    <div class="card-body">
+                      <div class="panel-heading">
+                        <div><h2 class="h6 mb-1">Account Requests</h2><p>Recently registered organizations</p></div>
+                        <button class="btn btn-outline-danger btn-sm" id="viewAccountsButton" type="button">View all</button>
+                      </div>
+                      <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                          <thead><tr><th>Organization</th><th>Role</th><th>Status</th></tr></thead>
+                          <tbody id="overviewAccountRows">
+                            <tr><td colspan="3" class="text-center text-secondary py-4">No account requests.</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </article>
+                </section>
+                <section class="col-lg-5">
+                  <article class="card panel-card h-100">
+                    <div class="card-body">
+                      <div class="panel-heading">
+                        <div><h2 class="h6 mb-1">Blood Requests</h2><p>Latest hospital activity</p></div>
+                      </div>
+                      <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                          <thead><tr><th>Hospital</th><th>Type</th><th>Status</th></tr></thead>
+                          <tbody id="overviewRequestRows">
+                            <tr><td colspan="3" class="text-center text-secondary py-4">No blood requests.</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </article>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="accounts-pane" role="tabpanel" aria-labelledby="accounts-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <article class="card panel-card">
+                <div class="card-body">
+                  <div class="panel-heading">
+                    <div><h2 class="h5 mb-1">Account Requests</h2><p>Approve or reject organization registrations</p></div>
+                  </div>
+                  <p class="admin-message" id="accountMessage" role="status"></p>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead><tr><th>Organization</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                      <tbody id="accountRows">
+                        <tr><td colspan="6" class="text-center text-secondary py-4">No account requests.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="organizations-pane" role="tabpanel" aria-labelledby="organizations-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <article class="card panel-card">
+                <div class="card-body">
+                  <div class="panel-heading">
+                    <div><h2 class="h5 mb-1">Organizations</h2><p>Hospitals and donation centers in the network</p></div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Name</th><th>Type</th><th>City</th><th>Address</th>
+                          <th>Map pin (latitude, longitude)</th>
+                        </tr>
+                      </thead>
+                      <tbody id="organizationRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="requests-pane" role="tabpanel" aria-labelledby="requests-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <article class="card panel-card">
+                <div class="card-body">
+                  <div class="panel-heading">
+                    <div><h2 class="h5 mb-1">Blood Requests</h2><p>All hospital requests saved in the system</p></div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead><tr><th>Hospital</th><th>Blood Type</th><th>Units</th><th>Priority</th><th>Received</th><th>Status</th></tr></thead>
+                      <tbody id="adminRequestRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-pane fade" id="donors-pane" role="tabpanel" aria-labelledby="donors-tab" tabindex="0">
+            <div class="content container-fluid p-3">
+              <article class="card panel-card">
+                <div class="card-body">
+                  <div class="panel-heading">
+                    <div><h2 class="h5 mb-1">Registered Donors</h2><p>Donors registered by donation centers</p></div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead><tr><th>ID</th><th>Name</th><th>Phone</th></tr></thead>
+                      <tbody id="adminDonorRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+  <p class="toast-message alert alert-success shadow" id="adminToast" role="status" aria-live="polite"></p>
+  <script src="/vendor/bootstrap.bundle.min.js"></script>
+  <script src="/static/admin/js/admin.js"></script>
+  <script src="/static/assistant/js/assistant.js"></script>
+</body>
+</html>
