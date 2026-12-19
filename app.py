@@ -141,7 +141,7 @@ def create_app():
 
     @app.get("/images/<path:filename>")
     def image_files(filename):
-        return send_from_directory(STATIC_DIR / "images", filename)
+        return send_from_directory(config.BASE_DIR / "public" / "images", filename)
 
     @app.get("/html/<path:filename>")
     def html_pages(filename):

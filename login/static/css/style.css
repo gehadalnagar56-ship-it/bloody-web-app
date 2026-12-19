@@ -44,7 +44,7 @@ body {
   display: flex;
   justify-content: center;
   padding: 50px 32px;
-  background: url("/images/WhatsApp\ Image\ 2026-11-23\ at\ 12.45.31\ PM.jpeg") 43% 52% / cover no-repeat;
+  background: url("/images/login-background.jpeg") 43% 52% / cover no-repeat;
 }
 .brand::after {
   content: "";
