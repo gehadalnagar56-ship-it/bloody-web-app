@@ -1,0 +1,225 @@
+organization,city,blood_type,quantity
+Abu El Reesh Japanese Children's Hospital,Cairo,A+,18
+Abu El Reesh Japanese Children's Hospital,Cairo,A-,22
+Abu El Reesh Japanese Children's Hospital,Cairo,AB+,6
+Abu El Reesh Japanese Children's Hospital,Cairo,AB-,22
+Abu El Reesh Japanese Children's Hospital,Cairo,B+,30
+Abu El Reesh Japanese Children's Hospital,Cairo,B-,2
+Abu El Reesh Japanese Children's Hospital,Cairo,O+,56
+Abu El Reesh Japanese Children's Hospital,Cairo,O-,30
+Ahmed Maher Teaching Hospital,Cairo,A+,14
+Ahmed Maher Teaching Hospital,Cairo,A-,9
+Ahmed Maher Teaching Hospital,Cairo,AB+,0
+Ahmed Maher Teaching Hospital,Cairo,AB-,18
+Ahmed Maher Teaching Hospital,Cairo,B+,18
+Ahmed Maher Teaching Hospital,Cairo,B-,7
+Ahmed Maher Teaching Hospital,Cairo,O+,11
+Ahmed Maher Teaching Hospital,Cairo,O-,0
+Ain Shams University Demerdash Hospital,Cairo,A+,12
+Ain Shams University Demerdash Hospital,Cairo,A-,20
+Ain Shams University Demerdash Hospital,Cairo,AB+,12
+Ain Shams University Demerdash Hospital,Cairo,AB-,0
+Ain Shams University Demerdash Hospital,Cairo,B+,30
+Ain Shams University Demerdash Hospital,Cairo,B-,19
+Ain Shams University Demerdash Hospital,Cairo,O+,48
+Ain Shams University Demerdash Hospital,Cairo,O-,28
+Ain Shams University Hospitals Main Blood Bank,Cairo,A+,20
+Ain Shams University Hospitals Main Blood Bank,Cairo,A-,9
+Ain Shams University Hospitals Main Blood Bank,Cairo,AB+,13
+Ain Shams University Hospitals Main Blood Bank,Cairo,AB-,9
+Ain Shams University Hospitals Main Blood Bank,Cairo,B+,60
+Ain Shams University Hospitals Main Blood Bank,Cairo,B-,25
+Ain Shams University Hospitals Main Blood Bank,Cairo,O+,60
+Ain Shams University Hospitals Main Blood Bank,Cairo,O-,13
+Alexandria Main University Hospital (Al-Azarita),Alexandria,A+,26
+Alexandria Main University Hospital (Al-Azarita),Alexandria,A-,7
+Alexandria Main University Hospital (Al-Azarita),Alexandria,AB+,28
+Alexandria Main University Hospital (Al-Azarita),Alexandria,AB-,9
+Alexandria Main University Hospital (Al-Azarita),Alexandria,B+,60
+Alexandria Main University Hospital (Al-Azarita),Alexandria,B-,15
+Alexandria Main University Hospital (Al-Azarita),Alexandria,O+,28
+Alexandria Main University Hospital (Al-Azarita),Alexandria,O-,29
+Alexandria University Blood Bank,Alexandria,A+,50
+Alexandria University Blood Bank,Alexandria,A-,2
+Alexandria University Blood Bank,Alexandria,AB+,9
+Alexandria University Blood Bank,Alexandria,AB-,12
+Alexandria University Blood Bank,Alexandria,B+,9
+Alexandria University Blood Bank,Alexandria,B-,8
+Alexandria University Blood Bank,Alexandria,O+,51
+Alexandria University Blood Bank,Alexandria,O-,0
+"Central Blood Bank, Cairo",Cairo,A+,39
+"Central Blood Bank, Cairo",Cairo,A-,8
+"Central Blood Bank, Cairo",Cairo,AB+,6
+"Central Blood Bank, Cairo",Cairo,AB-,21
+"Central Blood Bank, Cairo",Cairo,B+,51
+"Central Blood Bank, Cairo",Cairo,B-,7
+"Central Blood Bank, Cairo",Cairo,O+,6
+"Central Blood Bank, Cairo",Cairo,O-,6
+Children's Cancer Hospital Egypt 57357,Cairo,A+,0
+Children's Cancer Hospital Egypt 57357,Cairo,A-,22
+Children's Cancer Hospital Egypt 57357,Cairo,AB+,16
+Children's Cancer Hospital Egypt 57357,Cairo,AB-,21
+Children's Cancer Hospital Egypt 57357,Cairo,B+,59
+Children's Cancer Hospital Egypt 57357,Cairo,B-,0
+Children's Cancer Hospital Egypt 57357,Cairo,O+,0
+Children's Cancer Hospital Egypt 57357,Cairo,O-,19
+Dar Al Fouad Hospital,Giza,A+,0
+Dar Al Fouad Hospital,Giza,A-,18
+Dar Al Fouad Hospital,Giza,AB+,17
+Dar Al Fouad Hospital,Giza,AB-,30
+Dar Al Fouad Hospital,Giza,B+,35
+Dar Al Fouad Hospital,Giza,B-,12
+Dar Al Fouad Hospital,Giza,O+,46
+Dar Al Fouad Hospital,Giza,O-,2
+Imbaba General Hospital,Giza,A+,58
+Imbaba General Hospital,Giza,A-,8
+Imbaba General Hospital,Giza,AB+,28
+Imbaba General Hospital,Giza,AB-,4
+Imbaba General Hospital,Giza,B+,37
+Imbaba General Hospital,Giza,B-,14
+Imbaba General Hospital,Giza,O+,37
+Imbaba General Hospital,Giza,O-,26
+Kasr Al Ainy Hospitals Blood Bank,Cairo,A+,25
+Kasr Al Ainy Hospitals Blood Bank,Cairo,A-,22
+Kasr Al Ainy Hospitals Blood Bank,Cairo,AB+,18
+Kasr Al Ainy Hospitals Blood Bank,Cairo,AB-,12
+Kasr Al Ainy Hospitals Blood Bank,Cairo,B+,58
+Kasr Al Ainy Hospitals Blood Bank,Cairo,B-,3
+Kasr Al Ainy Hospitals Blood Bank,Cairo,O+,25
+Kasr Al Ainy Hospitals Blood Bank,Cairo,O-,0
+"Main Blood Bank, Zagazig",Zagazig,A+,56
+"Main Blood Bank, Zagazig",Zagazig,A-,27
+"Main Blood Bank, Zagazig",Zagazig,AB+,2
+"Main Blood Bank, Zagazig",Zagazig,AB-,28
+"Main Blood Bank, Zagazig",Zagazig,B+,24
+"Main Blood Bank, Zagazig",Zagazig,B-,22
+"Main Blood Bank, Zagazig",Zagazig,O+,31
+"Main Blood Bank, Zagazig",Zagazig,O-,22
+Mansoura International Hospital,Mansoura,A+,13
+Mansoura International Hospital,Mansoura,A-,6
+Mansoura International Hospital,Mansoura,AB+,0
+Mansoura International Hospital,Mansoura,AB-,19
+Mansoura International Hospital,Mansoura,B+,27
+Mansoura International Hospital,Mansoura,B-,21
+Mansoura International Hospital,Mansoura,O+,48
+Mansoura International Hospital,Mansoura,O-,0
+Mansoura University Hospital,Mansoura,A+,18
+Mansoura University Hospital,Mansoura,A-,8
+Mansoura University Hospital,Mansoura,AB+,22
+Mansoura University Hospital,Mansoura,AB-,11
+Mansoura University Hospital,Mansoura,B+,32
+Mansoura University Hospital,Mansoura,B-,0
+Mansoura University Hospital,Mansoura,O+,35
+Mansoura University Hospital,Mansoura,O-,30
+Mansoura University Hospitals Main Blood Bank,Mansoura,A+,15
+Mansoura University Hospitals Main Blood Bank,Mansoura,A-,18
+Mansoura University Hospitals Main Blood Bank,Mansoura,AB+,12
+Mansoura University Hospitals Main Blood Bank,Mansoura,AB-,27
+Mansoura University Hospitals Main Blood Bank,Mansoura,B+,25
+Mansoura University Hospitals Main Blood Bank,Mansoura,B-,25
+Mansoura University Hospitals Main Blood Bank,Mansoura,O+,27
+Mansoura University Hospitals Main Blood Bank,Mansoura,O-,13
+Menoufia University Hospital,Shebin El-Kom,A+,0
+Menoufia University Hospital,Shebin El-Kom,A-,28
+Menoufia University Hospital,Shebin El-Kom,AB+,7
+Menoufia University Hospital,Shebin El-Kom,AB-,26
+Menoufia University Hospital,Shebin El-Kom,B+,22
+Menoufia University Hospital,Shebin El-Kom,B-,24
+Menoufia University Hospital,Shebin El-Kom,O+,46
+Menoufia University Hospital,Shebin El-Kom,O-,19
+National Blood Transfusion Center (NBTC),Giza,A+,48
+National Blood Transfusion Center (NBTC),Giza,A-,10
+National Blood Transfusion Center (NBTC),Giza,AB+,11
+National Blood Transfusion Center (NBTC),Giza,AB-,11
+National Blood Transfusion Center (NBTC),Giza,B+,57
+National Blood Transfusion Center (NBTC),Giza,B-,25
+National Blood Transfusion Center (NBTC),Giza,O+,12
+National Blood Transfusion Center (NBTC),Giza,O-,15
+New Kasr Al Ainy Teaching Hospital,Cairo,A+,29
+New Kasr Al Ainy Teaching Hospital,Cairo,A-,16
+New Kasr Al Ainy Teaching Hospital,Cairo,AB+,12
+New Kasr Al Ainy Teaching Hospital,Cairo,AB-,29
+New Kasr Al Ainy Teaching Hospital,Cairo,B+,47
+New Kasr Al Ainy Teaching Hospital,Cairo,B-,15
+New Kasr Al Ainy Teaching Hospital,Cairo,O+,45
+New Kasr Al Ainy Teaching Hospital,Cairo,O-,12
+"Regional Blood Transfusion Center, Alexandria",Alexandria,A+,5
+"Regional Blood Transfusion Center, Alexandria",Alexandria,A-,22
+"Regional Blood Transfusion Center, Alexandria",Alexandria,AB+,19
+"Regional Blood Transfusion Center, Alexandria",Alexandria,AB-,0
+"Regional Blood Transfusion Center, Alexandria",Alexandria,B+,32
+"Regional Blood Transfusion Center, Alexandria",Alexandria,B-,26
+"Regional Blood Transfusion Center, Alexandria",Alexandria,O+,14
+"Regional Blood Transfusion Center, Alexandria",Alexandria,O-,0
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,A+,20
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,A-,23
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,AB+,23
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,AB-,30
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,B+,13
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,B-,2
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,O+,6
+"Regional Blood Transfusion Center, Dar El Salam",Cairo,O-,0
+"Regional Blood Transfusion Center, Mansoura",Mansoura,A+,12
+"Regional Blood Transfusion Center, Mansoura",Mansoura,A-,17
+"Regional Blood Transfusion Center, Mansoura",Mansoura,AB+,20
+"Regional Blood Transfusion Center, Mansoura",Mansoura,AB-,4
+"Regional Blood Transfusion Center, Mansoura",Mansoura,B+,38
+"Regional Blood Transfusion Center, Mansoura",Mansoura,B-,13
+"Regional Blood Transfusion Center, Mansoura",Mansoura,O+,0
+"Regional Blood Transfusion Center, Mansoura",Mansoura,O-,11
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,A+,37
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,A-,6
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,AB+,27
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,AB-,30
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,B+,26
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,B-,0
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,O+,27
+"Regional Blood Transfusion Center, Shebin El-Kom",Shebin El-Kom,O-,14
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,A+,37
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,A-,19
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,AB+,24
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,AB-,0
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,B+,0
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,B-,15
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,O+,0
+Shebin El-Kom Teaching Hospital,Shebin El-Kom,O-,24
+Sheikh Zayed Specialized Hospital,Giza,A+,44
+Sheikh Zayed Specialized Hospital,Giza,A-,0
+Sheikh Zayed Specialized Hospital,Giza,AB+,7
+Sheikh Zayed Specialized Hospital,Giza,AB-,0
+Sheikh Zayed Specialized Hospital,Giza,B+,38
+Sheikh Zayed Specialized Hospital,Giza,B-,17
+Sheikh Zayed Specialized Hospital,Giza,O+,53
+Sheikh Zayed Specialized Hospital,Giza,O-,29
+Smouha University Hospital,Alexandria,A+,59
+Smouha University Hospital,Alexandria,A-,8
+Smouha University Hospital,Alexandria,AB+,0
+Smouha University Hospital,Alexandria,AB-,25
+Smouha University Hospital,Alexandria,B+,45
+Smouha University Hospital,Alexandria,B-,19
+Smouha University Hospital,Alexandria,O+,27
+Smouha University Hospital,Alexandria,O-,21
+Zagazig University Emergency Hospital,Zagazig,A+,28
+Zagazig University Emergency Hospital,Zagazig,A-,14
+Zagazig University Emergency Hospital,Zagazig,AB+,6
+Zagazig University Emergency Hospital,Zagazig,AB-,6
+Zagazig University Emergency Hospital,Zagazig,B+,51
+Zagazig University Emergency Hospital,Zagazig,B-,6
+Zagazig University Emergency Hospital,Zagazig,O+,41
+Zagazig University Emergency Hospital,Zagazig,O-,0
+Zagazig University Hospital Blood Bank,Zagazig,A+,39
+Zagazig University Hospital Blood Bank,Zagazig,A-,6
+Zagazig University Hospital Blood Bank,Zagazig,AB+,24
+Zagazig University Hospital Blood Bank,Zagazig,AB-,0
+Zagazig University Hospital Blood Bank,Zagazig,B+,11
+Zagazig University Hospital Blood Bank,Zagazig,B-,2
+Zagazig University Hospital Blood Bank,Zagazig,O+,39
+Zagazig University Hospital Blood Bank,Zagazig,O-,18
+Zagazig University Hospitals,Zagazig,A+,45
+Zagazig University Hospitals,Zagazig,A-,21
+Zagazig University Hospitals,Zagazig,AB+,6
+Zagazig University Hospitals,Zagazig,AB-,27
+Zagazig University Hospitals,Zagazig,B+,6
+Zagazig University Hospitals,Zagazig,B-,8
+Zagazig University Hospitals,Zagazig,O+,50
+Zagazig University Hospitals,Zagazig,O-,19

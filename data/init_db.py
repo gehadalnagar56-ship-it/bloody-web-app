@@ -4,6 +4,8 @@ Owner: the data part. Runs once at startup (see app.py) and turns an empty
 database into a usable one: tables, blood types, the bundled network
 dataset, the bootstrap admin accounts and the small additive migrations.
 """
+import csv
+import re
 import sqlite3
 from pathlib import Path
 
@@ -269,6 +271,115 @@ def _record_migration(connection, migration_key):
             "INSERT INTO App_Migrations (migration_key) VALUES (?)",
             (migration_key,),
         )
+
+
+def _import_stock_csv(connection):
+    if not config.IS_PRODUCTION:
+        return
+
+    migration_key = "v1_stock_csv_egypt"
+    if connection.execute(
+        "SELECT migration_key FROM App_Migrations WHERE migration_key = ?",
+        (migration_key,),
+    ).fetchone():
+        return
+
+    stock_path = DATABASE_DIR / "stock.csv"
+    with stock_path.open(encoding="utf-8-sig", newline="") as source:
+        reader = csv.DictReader(source)
+        expected_columns = {"organization", "city", "blood_type", "quantity"}
+        if not reader.fieldnames or not expected_columns.issubset(reader.fieldnames):
+            raise RuntimeError("The stock CSV is missing required columns.")
+
+        organizations = {}
+        stock_rows = []
+        seen_rows = set()
+        bank_pattern = re.compile(r"\b(?:blood bank|blood transfusion center)\b", re.I)
+        for line_number, row in enumerate(reader, start=2):
+            name = row["organization"].strip()
+            city = row["city"].strip()
+            blood_type = row["blood_type"].strip()
+            try:
+                quantity = int(row["quantity"])
+            except (TypeError, ValueError) as error:
+                raise RuntimeError(
+                    "Invalid quantity in stock CSV at line {}.".format(line_number)
+                ) from error
+            if not name or not city or quantity < 0:
+                raise RuntimeError(
+                    "Invalid organization, city, or quantity in stock CSV at line {}."
+                    .format(line_number)
+                )
+            category = "bank" if bank_pattern.search(name) else "hospital"
+            row_key = (category, name, city, blood_type)
+            if row_key in seen_rows:
+                raise RuntimeError(
+                    "Duplicate stock row in stock CSV at line {}.".format(line_number)
+                )
+            seen_rows.add(row_key)
+            organizations[(category, name, city)] = None
+            stock_rows.append((category, name, city, blood_type, quantity))
+
+    blood_type_ids = {
+        row["type_name"]: row["type_id"]
+        for row in connection.execute(
+            "SELECT type_id, type_name FROM Blood_Types"
+        ).fetchall()
+    }
+    if any(row[3] not in blood_type_ids for row in stock_rows):
+        raise RuntimeError("The stock CSV contains an unknown blood type.")
+
+    organization_tables = {
+        "bank": ("Banks", "bank_id", "bank_name"),
+        "hospital": ("Hospitals", "hospital_id", "hospital_name"),
+    }
+    for category, name, city in organizations:
+        table, id_column, name_column = organization_tables[category]
+        existing = connection.execute(
+            "SELECT {} FROM {} WHERE {} = ? AND city = ? "
+            "ORDER BY {} LIMIT 1".format(
+                id_column, table, name_column, id_column
+            ),
+            (name, city),
+        ).fetchone()
+        if existing is None:
+            organization_id = _insert_id(
+                connection,
+                "INSERT INTO {} ({}, city) VALUES (?, ?)".format(table, name_column),
+                (name, city),
+                id_column,
+            )
+        else:
+            organization_id = existing[id_column]
+
+        coordinates = coordinates_for_city(city, organization_id)
+        if coordinates is not None:
+            connection.execute(
+                "UPDATE {} SET latitude = ?, longitude = ? WHERE {} = ?".format(
+                    table, id_column
+                ),
+                (coordinates[0], coordinates[1], organization_id),
+            )
+        organizations[(category, name, city)] = organization_id
+
+    for category, name, city, blood_type, quantity in stock_rows:
+        stock_table = "Bank_Stock" if category == "bank" else "Hospital_Stock"
+        foreign_key = "bank_id" if category == "bank" else "hospital_id"
+        connection.execute(
+            """
+            INSERT INTO {} ({}, type_id, quantity)
+            VALUES (?, ?, ?)
+            ON CONFLICT ({}, type_id)
+            DO UPDATE SET quantity = excluded.quantity
+            """.format(stock_table, foreign_key, foreign_key),
+            (
+                organizations[(category, name, city)],
+                blood_type_ids[blood_type],
+                quantity,
+            ),
+        )
+
+    _record_migration(connection, migration_key)
 
 
 def _migrate_database(connection):
@@ -852,6 +963,8 @@ def init_db():
         _remove_registered_personal_organizations(connection)
         if config.IS_POSTGRES and not config.IS_PRODUCTION:
             _import_full_dataset(connection)
+        if config.IS_PRODUCTION:
+            _import_stock_csv(connection)
         connection.commit()
     except Exception:
         connection.rollback()

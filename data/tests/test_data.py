@@ -22,6 +22,44 @@ class DataTests(AppTestCase):
         ):
             self.assertTrue((config.BASE_DIR / "data" / "database" / name).exists(), name)
 
+    def test_production_stock_csv_import_is_idempotent(self):
+        connection = sqlite3.connect(":memory:")
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.executescript(
+            (config.BASE_DIR / "data" / "database" / "schema.sql").read_text(
+                encoding="utf-8"
+            )
+        )
+        connection.executescript(
+            (config.BASE_DIR / "data" / "database" / "seed.sql").read_text(
+                encoding="utf-8"
+            )
+        )
+        with mock.patch.object(config, "IS_POSTGRES", False), mock.patch.object(
+            config, "IS_PRODUCTION", True
+        ):
+            data_init._ensure_app_migrations_table(connection)
+            data_init._import_stock_csv(connection)
+            data_init._import_stock_csv(connection)
+
+        organization_count = sum(
+            connection.execute("SELECT COUNT(*) FROM {}".format(table)).fetchone()[0]
+            for table in ("Banks", "Hospitals")
+        )
+        stock_count = sum(
+            connection.execute("SELECT COUNT(*) FROM {}".format(table)).fetchone()[0]
+            for table in ("Bank_Stock", "Hospital_Stock")
+        )
+        migration_count = connection.execute(
+            "SELECT COUNT(*) FROM App_Migrations WHERE migration_key = ?",
+            ("v1_stock_csv_egypt",),
+        ).fetchone()[0]
+        self.assertEqual(organization_count, 28)
+        self.assertEqual(stock_count, 224)
+        self.assertEqual(migration_count, 1)
+        connection.close()
+
     def test_organizations_endpoint_lists_reference_data(self):
         self.client.post("/api/logout")
         body = self.client.get("/api/organizations").get_json()
