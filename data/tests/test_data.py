@@ -302,11 +302,21 @@ class DataTests(AppTestCase):
             try:
                 self.assertEqual(
                     connection.execute("SELECT COUNT(*) FROM Banks").fetchone()[0],
-                    0,
+                    12,
                 )
                 self.assertEqual(
                     connection.execute("SELECT COUNT(*) FROM Hospitals").fetchone()[0],
-                    0,
+                    16,
+                )
+                self.assertEqual(
+                    connection.execute("SELECT COUNT(*) FROM Bank_Stock").fetchone()[0],
+                    96,
+                )
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT COUNT(*) FROM Hospital_Stock"
+                    ).fetchone()[0],
+                    128,
                 )
                 self.assertEqual(
                     connection.execute("SELECT COUNT(*) FROM Blood_Types").fetchone()[0],
