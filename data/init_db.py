@@ -747,12 +747,51 @@ def init_db():
                 "UPDATE Users SET password_hash = ? WHERE user_id = ?",
                 (generate_password_hash(config.ADMIN_PASSWORD), admin["user_id"]),
             )
-        if (
-            config.IS_POSTGRES
-            and config.IS_PRODUCTION
-            and any(config.PRODUCTION_ADMIN_PASSWORDS.values())
-        ):
-            _sync_production_admin_accounts(connection, config.PRODUCTION_ADMIN_PASSWORDS)
+        if config.IS_POSTGRES and config.IS_PRODUCTION:
+            admin = connection.execute(
+                "SELECT user_id, role FROM Users WHERE username = ?",
+                (config.ADMIN_USERNAME,),
+            ).fetchone()
+            if admin is not None and admin["role"] != "System_Admin":
+                raise RuntimeError(
+                    "ADMIN_USERNAME is already assigned to a non-admin account."
+                )
+            if admin is None:
+                admin = connection.execute(
+                    "SELECT user_id, role FROM Users WHERE role = 'System_Admin' "
+                    "ORDER BY user_id LIMIT 1"
+                ).fetchone()
+                if admin is not None:
+                    connection.execute(
+                        "UPDATE Users SET username = ? WHERE user_id = ?",
+                        (config.ADMIN_USERNAME, admin["user_id"]),
+                    )
+                else:
+                    admin_id = _insert_id(
+                        connection,
+                        """
+                        INSERT INTO Users
+                            (bank_id, hospital_id, username, password_hash,
+                             role, account_status)
+                        VALUES (NULL, NULL, ?, ?, 'System_Admin', 'Approved')
+                        """,
+                        (
+                            config.ADMIN_USERNAME,
+                            generate_password_hash(config.ADMIN_PASSWORD),
+                        ),
+                        "user_id",
+                    )
+                    admin = {"user_id": admin_id}
+
+            connection.execute(
+                "UPDATE Users SET password_hash = ? WHERE user_id = ?",
+                (generate_password_hash(config.ADMIN_PASSWORD), admin["user_id"]),
+            )
+            if any(config.PRODUCTION_ADMIN_PASSWORDS.values()):
+                _sync_production_admin_accounts(
+                    connection,
+                    config.PRODUCTION_ADMIN_PASSWORDS,
+                )
         connection.execute(
             "UPDATE Users SET password_hash = ? "
             "WHERE role IN ('Bank_Staff', 'Hospital_Staff') AND username NOT LIKE ?",
@@ -811,7 +850,7 @@ def init_db():
 
         _migrate_database(connection)
         _remove_registered_personal_organizations(connection)
-        if config.IS_POSTGRES:
+        if config.IS_POSTGRES and not config.IS_PRODUCTION:
             _import_full_dataset(connection)
         connection.commit()
     except Exception:
