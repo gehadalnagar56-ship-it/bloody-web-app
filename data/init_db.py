@@ -291,7 +291,7 @@ def _import_stock_csv(connection):
         if not reader.fieldnames or not expected_columns.issubset(reader.fieldnames):
             raise RuntimeError("The stock CSV is missing required columns.")
 
-        organizations = {}
+        organizations = {"bank": set(), "hospital": set()}
         stock_rows = []
         seen_rows = set()
         bank_pattern = re.compile(r"\b(?:blood bank|blood transfusion center)\b", re.I)
@@ -317,7 +317,7 @@ def _import_stock_csv(connection):
                     "Duplicate stock row in stock CSV at line {}.".format(line_number)
                 )
             seen_rows.add(row_key)
-            organizations[(category, name, city)] = None
+            organizations[category].add((name, city))
             stock_rows.append((category, name, city, blood_type, quantity))
 
     blood_type_ids = {
@@ -333,50 +333,68 @@ def _import_stock_csv(connection):
         "bank": ("Banks", "bank_id", "bank_name"),
         "hospital": ("Hospitals", "hospital_id", "hospital_name"),
     }
-    for category, name, city in organizations:
-        table, id_column, name_column = organization_tables[category]
-        existing = connection.execute(
-            "SELECT {} FROM {} WHERE {} = ? AND city = ? "
-            "ORDER BY {} LIMIT 1".format(
-                id_column, table, name_column, id_column
-            ),
-            (name, city),
-        ).fetchone()
-        if existing is None:
-            organization_id = _insert_id(
-                connection,
+    organization_ids = {}
+    coordinate_updates = {"bank": [], "hospital": []}
+    for category, (table, id_column, name_column) in organization_tables.items():
+        existing_ids = {
+            (row[name_column], row["city"]): row[id_column]
+            for row in connection.execute(
+                "SELECT {}, {}, city FROM {}".format(
+                    id_column, name_column, table
+                )
+            ).fetchall()
+        }
+        missing = organizations[category] - set(existing_ids)
+        if missing:
+            connection.executemany(
                 "INSERT INTO {} ({}, city) VALUES (?, ?)".format(table, name_column),
-                (name, city),
-                id_column,
+                sorted(missing),
             )
-        else:
-            organization_id = existing[id_column]
-
-        coordinates = coordinates_for_city(city, organization_id)
-        if coordinates is not None:
-            connection.execute(
+        organization_ids[category] = {
+            (row[name_column], row["city"]): row[id_column]
+            for row in connection.execute(
+                "SELECT {}, {}, city FROM {}".format(
+                    id_column, name_column, table
+                )
+            ).fetchall()
+        }
+        for name, city in organizations[category]:
+            organization_id = organization_ids[category][(name, city)]
+            coordinates = coordinates_for_city(city, organization_id)
+            if coordinates is not None:
+                coordinate_updates[category].append(
+                    (coordinates[0], coordinates[1], organization_id)
+                )
+        if coordinate_updates[category]:
+            connection.executemany(
                 "UPDATE {} SET latitude = ?, longitude = ? WHERE {} = ?".format(
                     table, id_column
                 ),
-                (coordinates[0], coordinates[1], organization_id),
+                coordinate_updates[category],
             )
-        organizations[(category, name, city)] = organization_id
 
+    stock_batches = {"bank": [], "hospital": []}
     for category, name, city, blood_type, quantity in stock_rows:
-        stock_table = "Bank_Stock" if category == "bank" else "Hospital_Stock"
+        stock_batches[category].append(
+            (
+                organization_ids[category][(name, city)],
+                blood_type_ids[blood_type],
+                quantity,
+            )
+        )
+    for category, stock in stock_batches.items():
+        if not stock:
+            continue
         foreign_key = "bank_id" if category == "bank" else "hospital_id"
-        connection.execute(
+        stock_table = "Bank_Stock" if category == "bank" else "Hospital_Stock"
+        connection.executemany(
             """
             INSERT INTO {} ({}, type_id, quantity)
             VALUES (?, ?, ?)
             ON CONFLICT ({}, type_id)
             DO UPDATE SET quantity = excluded.quantity
             """.format(stock_table, foreign_key, foreign_key),
-            (
-                organizations[(category, name, city)],
-                blood_type_ids[blood_type],
-                quantity,
-            ),
+            stock,
         )
 
     _record_migration(connection, migration_key)
