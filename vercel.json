@@ -4,6 +4,19 @@
     {
       "source": "/(.*)",
       "destination": "/api/index"
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "bloody-web"
+      }
     }
-  ]
+  ],
+  "services": {
+    "bloody-web": {
+      "root": ".",
+      "buildCommand": "pip install -r requirements.txt"
+    }
+  }
 }

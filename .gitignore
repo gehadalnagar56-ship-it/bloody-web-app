@@ -5,4 +5,9 @@ __pycache__/
 venv/
 instance/
 .env
+.env.local
+.neon
+.vercel/
 *.db
+.vercel
+.env*
