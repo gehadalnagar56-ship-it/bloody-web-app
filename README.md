@@ -1,7 +1,5 @@
 # Bloody Web
 
-[![tests](https://github.com/gehadalnagar56-ship-it/bloody_web/actions/workflows/tests.yml/badge.svg)](https://github.com/gehadalnagar56-ship-it/bloody_web/actions/workflows/tests.yml)
-
 A blood-bank network: hospitals ask for blood, donation centres answer, and a
 system administrator keeps the network running.
 
